@@ -1,0 +1,235 @@
+
+<h2 class="sr-only">วิเคราะห์การสั่ง HbA1c ซ้ำเฉพาะ OPD: สาเหตุ คลินิก และแพทย์</h2>
+<style>
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem;}
+.mc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.85rem 1rem;}
+.mc .lb{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;}
+.mc .vl{font-size:22px;font-weight:500;}
+.mc .sb{font-size:12px;color:var(--color-text-secondary);margin-top:2px;}
+.sec{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin:0 0 10px;letter-spacing:.03em;}
+.cw{background:var(--color-background-primary);border:.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:1.25rem;}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:1.25rem;}
+.lgr{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:12px;color:var(--color-text-secondary);}
+.ldi{display:inline-flex;align-items:center;gap:5px;}
+.lsq{width:10px;height:10px;border-radius:2px;display:inline-block;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th{color:var(--color-text-secondary);font-weight:500;text-align:left;padding:5px 8px 8px;border-bottom:.5px solid var(--color-border-tertiary);white-space:nowrap;}
+td{padding:5px 8px;color:var(--color-text-primary);border-bottom:.5px solid var(--color-border-tertiary);}
+tr:last-child td{border-bottom:none;}
+.num{text-align:right;font-variant-numeric:tabular-nums;}
+.seg-w{display:flex;height:7px;border-radius:3px;overflow:hidden;width:100%;min-width:70px;}
+.seg{height:7px;}
+.note{font-size:11px;color:var(--color-text-secondary);}
+.tag{display:inline-block;font-size:10px;padding:1px 7px;border-radius:99px;font-weight:500;}
+.t-hi{background:#FCEBEB;color:#791F1F;}
+.t-md{background:#FAEEDA;color:#633806;}
+.t-lo{background:#EAF3DE;color:#27500A;}
+.t-bi{background:#E6F1FB;color:#0C447C;}
+</style>
+
+<div style="padding:1rem 0 0;">
+
+<div class="mg">
+  <div class="mc">
+    <div class="lb">HbA1c OPD ทั้งหมด</div>
+    <div class="vl">4,903</div>
+    <div class="sb">3,491 HN · 1,412 paired records</div>
+  </div>
+  <div class="mc">
+    <div class="lb">เฉลี่ย gap (paired &lt;90 วัน)</div>
+    <div class="vl">76.0</div>
+    <div class="sb">วัน · median 84 วัน</div>
+  </div>
+  <div class="mc">
+    <div class="lb">กลุ่ม 61-89 วัน</div>
+    <div class="vl" style="color:#3B6D11;">85.0%</div>
+    <div class="sb">1,200 รายการ — ดีมาก</div>
+  </div>
+  <div class="mc">
+    <div class="lb">แพทย์ต่างคน (diff_dr)</div>
+    <div class="vl" style="color:#A32D2D;">61.7%</div>
+    <div class="sb">872 / 1,412 รายการ</div>
+  </div>
+</div>
+
+<div class="r2">
+  <div class="cw">
+    <div class="sec">สาเหตุการสั่งซ้ำ &lt;90 วัน (n=1,412)</div>
+    <div style="position:relative;width:100%;height:200px;">
+      <canvas id="cCause" role="img" aria-label="กราฟแท่งสาเหตุการสั่งซ้ำ HbA1c OPD">diff_dr_same_cl 39%, same_dr_same_cl 28.8%, diff_dr_diff_cl 22.7%</canvas>
+    </div>
+  </div>
+  <div class="cw">
+    <div class="sec">การกระจายช่วงวัน (paired records ทั้งหมด)</div>
+    <div style="position:relative;width:100%;height:200px;">
+      <canvas id="cGap" role="img" aria-label="กราฟวงกลมการกระจายช่วงวัน HbA1c">61-89 วัน 85%</canvas>
+    </div>
+    <div class="lgr" style="margin-top:10px;">
+      <span class="ldi"><span class="lsq" style="background:#E24B4A;"></span>≤7 วัน 1.0%</span>
+      <span class="ldi"><span class="lsq" style="background:#EF9F27;"></span>8-30 วัน 3.4%</span>
+      <span class="ldi"><span class="lsq" style="background:#378ADD;"></span>31-60 วัน 10.6%</span>
+      <span class="ldi"><span class="lsq" style="background:#639922;"></span>61-89 วัน 85.0%</span>
+    </div>
+  </div>
+</div>
+
+<div class="cw">
+  <div class="sec">Top คลินิก — % แพทย์ต่างคน (diff_dr) และ % ≤30 วัน</div>
+  <table>
+    <thead><tr>
+      <th>#</th><th>คลินิก</th>
+      <th class="num">ซ้ำ &lt;90</th>
+      <th class="num">เฉลี่ย (วัน)</th>
+      <th>% diff_dr</th>
+      <th>% ≤30 วัน</th>
+    </tr></thead>
+    <tbody id="clin-tb"></tbody>
+  </table>
+</div>
+
+<div class="cw">
+  <div class="sec">Top 15 แพทย์ — % diff_dr และ % ≤30 วัน</div>
+  <table>
+    <thead><tr>
+      <th>#</th><th>แพทย์</th>
+      <th class="num">n</th>
+      <th class="num">เฉลี่ย (วัน)</th>
+      <th>% diff_dr</th>
+      <th>% ≤30 วัน</th>
+    </tr></thead>
+    <tbody id="dr-tb"></tbody>
+  </table>
+</div>
+
+<div class="cw">
+  <div class="sec">REQUESTNO ซ้ำ (n=42) — pattern HIS</div>
+  <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 8px;">REQUESTNO ของ HbA1c มีรูปแบบ <code>316YYMM00000</code> เช่น <code>316810000000</code> = ปี 2568 เดือน 10 — HIS generate sequential ต่อเดือน ทำให้ผู้ป่วยคนละรายที่ส่งตัวอย่างเดือนเดียวกันอาจได้ REQUESTNO ซ้ำกัน ไม่ใช่ duplicate order จริง</p>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;">
+    <div style="font-size:12px;">
+      <span style="color:var(--color-text-secondary);">Gap เฉลี่ย:</span> <strong>73.1 วัน</strong>
+    </div>
+    <div style="font-size:12px;">
+      <span style="color:var(--color-text-secondary);">Median:</span> <strong>84 วัน</strong>
+    </div>
+    <div style="font-size:12px;">
+      <span style="color:var(--color-text-secondary);">REQUESTNO unique ที่ซ้ำ:</span> <strong>15 รูปแบบ</strong> (2567/10 – 2569/01)
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+const tc=isDark?'#aaa':'#888';
+const gc=isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)';
+
+const CATS=[
+  {l:'แพทย์ต่างคน\nคลินิกเดิม',  c:'#EF9F27', n:551},
+  {l:'แพทย์+คลินิกเดิม\n(follow-up สั้น)', c:'#378ADD', n:407},
+  {l:'แพทย์ต่างคน\nคลินิกต่างกัน',c:'#D85A30', n:321},
+  {l:'แพทย์เดิม\nคลินิกต่างกัน', c:'#1D9E75', n:78},
+  {l:'REQUESTNO ซ้ำ\n(HIS pattern)',  c:'#73726c', n:42},
+  {l:'≤7 วัน\n(ultra-short)',    c:'#E24B4A', n:13},
+];
+new Chart(document.getElementById('cCause'),{
+  type:'bar',
+  data:{
+    labels:CATS.map(c=>c.l),
+    datasets:[{data:CATS.map(c=>c.n), backgroundColor:CATS.map(c=>c.c), borderRadius:4}]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,indexAxis:'y',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.parsed.x} รายการ (${(ctx.parsed.x/1412*100).toFixed(1)}%)`}}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10}},grid:{display:false}}
+    }
+  }
+});
+
+new Chart(document.getElementById('cGap'),{
+  type:'doughnut',
+  data:{
+    labels:['≤7 วัน','8-30 วัน','31-60 วัน','61-89 วัน'],
+    datasets:[{data:[14,48,150,1200],backgroundColor:['#E24B4A','#EF9F27','#378ADD','#639922'],borderWidth:0}]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'62%',
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed} (${(ctx.parsed/1412*100).toFixed(1)}%)`}}}
+  }
+});
+
+function pctTag(pct, threshHi, threshMd){
+  const cls = pct>=threshHi?'t-hi':pct>=threshMd?'t-md':'t-lo';
+  return `<span class="tag ${cls}">${pct.toFixed(1)}%</span>`;
+}
+function segBar2(p1,p2,rest){
+  return `<div class="seg-w">
+    <div class="seg" style="width:${p1}%;background:#E24B4A;"></div>
+    <div class="seg" style="width:${p2}%;background:#EF9F27;"></div>
+    <div class="seg" style="width:${rest}%;background:#639922;"></div>
+  </div>`;
+}
+
+const clinics=[
+  ['อายุรกรรม-เบาหวานเรื้อรัง',408,77.1,72.1,4.7],
+  ['อายุรกรรมทั่วไป',378,74.3,81.7,4.8],
+  ['คลินิกโรคเรื้อรังหัวเวียง',97,82.5,90.7,1.0],
+  ['คลินิกพิเศษนอกเวลา',89,75.6,16.9,1.1],
+  ['อายุรกรรม-โรคไต',54,72.0,13.0,5.6],
+  ['อายุรกรรม-หลอดเลือดหัวใจ',40,63.7,32.5,17.5],
+  ['อายุรกรรม-ต่อมไร้ท่อ',39,77.2,17.9,2.6],
+  ['อายุรกรรม-พบแพทย์ไต',34,71.0,11.8,2.9],
+  ['เบาหวาน(หญิงตั้งครรภ์)',34,74.7,20.6,0.0],
+  ['ศสม.หัวเวียง (Y/C)',31,85.0,87.1,0.0],
+  ['ศสม.ม่อนกระทิง (นอกเขต)',25,81.4,76.0,0.0],
+  ['คลินิก ศสม.หัวเวียง',21,83.2,71.4,0.0],
+  ['ศสม.ม่อนกระทิง (ในเขต)',19,79.7,89.5,0.0],
+  ['เจาะเลือดที่บ้าน',14,60.9,21.4,21.4],
+  ['อายุรกรรม-โรคหัวใจ',12,80.2,25.0,0.0],
+];
+
+const ctb=document.getElementById('clin-tb');
+clinics.forEach(([name,n,mean,pdr,p30],i)=>{
+  ctb.innerHTML+=`<tr>
+    <td style="color:var(--color-text-secondary);">${i+1}</td>
+    <td>${name}</td>
+    <td class="num">${n}</td>
+    <td class="num">${mean.toFixed(1)}</td>
+    <td>${pctTag(pdr,80,50)}</td>
+    <td>${pctTag(p30,15,8)}</td>
+  </tr>`;
+});
+
+const doctors=[
+  ['จารุวัตร์ พัววิบูลย์กิจ',203,75.2,55.7,4.4],
+  ['สุรีย์พันธ์ มณีวรรณ์',173,76.6,65.3,5.2],
+  ['ณัฐธยา วชิรพันธุ์สกุล',150,73.2,50.0,6.7],
+  ['วิธวินท์ สว่างเดือน',64,72.7,23.4,3.1],
+  ['ธนวัฒน์ วงศ์ชัยอุดมโชค',50,67.9,32.0,8.0],
+  ['อัมพร ปิติภากร',41,75.9,24.4,0.0],
+  ['พีระพัชร์ สุดดีพงษ์',40,78.3,92.5,5.0],
+  ['ศณิษา ตันประเสริฐ',34,83.4,50.0,0.0],
+  ['ณัชญ์ระวี บุรีคำ',28,79.1,17.9,0.0],
+  ['ปัทมพร แสงแก้ว',24,77.3,41.7,0.0],
+  ['บุญกัญญา วรสถิตย์',22,79.0,95.5,0.0],
+  ['สมลักษณ์ นิลวรานนท์',21,76.5,14.3,9.5],
+  ['พัณณิศา ไกวัลอาภรณ์',20,80.9,95.0,0.0],
+  ['อุทัย เพ็งธรรม',20,80.8,60.0,0.0],
+  ['ยศวีร์ โชติช่วง',20,49.7,70.0,25.0],
+];
+
+const dtb=document.getElementById('dr-tb');
+doctors.forEach(([name,n,mean,pdr,p30],i)=>{
+  dtb.innerHTML+=`<tr>
+    <td style="color:var(--color-text-secondary);">${i+1}</td>
+    <td>${name}</td>
+    <td class="num">${n}</td>
+    <td class="num">${mean.toFixed(1)}</td>
+    <td>${pctTag(pdr,80,50)}</td>
+    <td>${pctTag(p30,15,8)}</td>
+  </tr>`;
+});
+</script>
